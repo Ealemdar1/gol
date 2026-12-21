@@ -33,8 +33,8 @@ python skor.py
 ```
 
 ## Otomatik çalışma ve panel
-- `.github/workflows/gol.yml` her 30 dakikada tetiklenir, 2 saatte bir gerçekten çalışır (elle: Actions → "Gol Analiz Verisi" → Run workflow).
+- `.github/workflows/gol.yml` Türkiye saatiyle 02:17, 06:17, 10:17, 14:17, 18:17, 22:17'de tetiklenir (GitHub bazı run'ları geciktirebilir veya atlayabilir). Elle çalıştırma: Actions → "Gol Analiz Verisi" → Run workflow.
   Toplanan veri `data/`, panel verisi `docs/data/` klasörüne commit'lenir.
-- Panel (GitHub Pages, `main` dalı `/docs`): https://okira59.github.io/gol/
+- Panel (GitHub Pages, `main` dalı `/docs`): https://ealemdar1.github.io/gol/
 
 > `Okira59/toto` projesi `fs_collect.py`, `kupon.py`, `skor.py`, `leagues.py` modüllerinin bir kopyasını kullanır.
