@@ -1,6 +1,58 @@
 "use strict";
 const $ = (s) => document.querySelector(s);
 let ALL = [], VIEW = [];
+let IYMS_DATA = null;
+
+function loadIymsBulten() {
+  if (IYMS_DATA) { renderIymsTab("iyms12"); renderIymsTab("iyms21"); return; }
+  fetch("data/iyms_bulten.json?" + Date.now()).then(r => r.json()).then(d => {
+    IYMS_DATA = d;
+    renderIymsTab("iyms12");
+    renderIymsTab("iyms21");
+  }).catch(() => {
+    ["iyms12", "iyms21"].forEach(k => {
+      const el = document.getElementById("tab-" + k);
+      if (el) el.innerHTML = `<div class="card"><h2>İY/MS Bülten Analizi</h2><p>Veri yüklenemedi veya bültende maç bulunmuyor.</p></div>`;
+    });
+  });
+}
+
+function renderIymsTab(key) {
+  const el = document.getElementById("tab-" + key);
+  if (!el || !IYMS_DATA) return;
+  const is12 = key === "iyms12";
+  const list = is12 ? IYMS_DATA.iyms_12 : IYMS_DATA.iyms_21;
+  const title = is12 ? "İY/MS 1/2 Bülten Eşleşmeleri (İY ev önde, MS deplasman kazandı)" : "İY/MS 2/1 Bülten Eşleşmeleri (İY deplasman önde, MS ev kazandı)";
+  
+  let html = `<div class="card"><h2>${title}</h2>`;
+  html += `<p class="note">Geçmiş İY/MS ${is12 ? "1/2" : "2/1"} istatistiklerine ve oran aralığı dağılımlarına göre bültendeki yaklaşan maçların eşleşme skorları:</p>`;
+  
+  if (!list || list.length === 0) {
+    html += `<p>Şu an bültende uygun maç bulunmuyor.</p></div>`;
+    el.innerHTML = html;
+    return;
+  }
+  
+  html += `<div style="overflow-x:auto"><table class="table"><thead><tr>
+    <th>Saat</th><th>Lig</th><th>Maç</th><th>MS 1</th><th>MS X</th><th>MS 2</th><th>Eşleşme Skoru</th>
+  </tr></thead><tbody>`;
+  
+  list.forEach(m => {
+    const d = new Date(m.ts * 1000);
+    const dateStr = `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+    const o = m.odds || {};
+    const o1 = o["1"] ? o["1"][0] : "-";
+    const ox = o["X"] ? o["X"][0] : "-";
+    const o2 = o["2"] ? o["2"][0] : "-";
+    html += `<tr>
+      <td>${dateStr}</td><td>${esc(m.lg)}</td><td><b>${esc(m.match)}</b></td>
+      <td class="num">${o1}</td><td class="num">${ox}</td><td class="num">${o2}</td>
+      <td class="num"><b>%${m.score}</b></td>
+    </tr>`;
+  });
+  html += `</tbody></table></div></div>`;
+  el.innerHTML = html;
+}
 const state = { ustLine: "2.5", iyLine: "1.5", iymsT: "12", ustGroup: "line", iyGroup: "line", iymsGroup: "1", listN: 200, skorId: null, skorBand: "all" };
 
 const EDGES = {
@@ -836,6 +888,9 @@ function showTab(t) {
   if (!document.getElementById("tab-" + t)) return;
   document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === t));
   document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x.id === "tab-" + t));
+  if (t === "iyms12" || t === "iyms21") {
+    loadIymsBulten();
+  }
 }
 if (location.hash) showTab(location.hash.slice(1));
 
